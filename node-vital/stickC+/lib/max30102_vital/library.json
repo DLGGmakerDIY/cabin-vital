@@ -1,0 +1,12 @@
+{
+  "name": "max30102_vital",
+  "version": "1.0.0",
+  "description": "MAX30102 heart-rate / SpO2 sensor driver for cabin-vital StickC Plus (HR peak detection + Maxim SpO2 algorithm), shared by all envs.",
+  "keywords": ["max30102", "spo2", "heart-rate", "m5stickc"],
+  "frameworks": "arduino",
+  "platforms": "espressif32",
+  "build": {
+    "srcDir": "src",
+    "includeDir": "src"
+  }
+}

@@ -1,0 +1,24 @@
+﻿# ESP-IDF Partition Table
+# Name,   Type, SubType, Offset,  Size, Flags
+#
+# GUIGuider 分支专用分区表（16MB flash）
+#
+# 背景：集成 GUI Guider 后固件体积从约 3.6MB 增长到约 4.6MB，
+# 超出 v2/16m.csv 中 ota_0 的 0x3f0000 (4.1MB) 上限。
+# 本表把 app 分区从 4.1MB 扩大到 6MB（16MB 内按 1MB 对齐），
+# 相应缩小 assets SPIFFS 分区。
+#
+# 布局核算（总 0x1000000 = 16MB）:
+#   ota_0   0x0020000 .. 0x0C20000   12MB（单 app）
+#   assets  0x0C20000 .. 0x1000000   0x3E0000 (~3.9MB)
+#
+# 单 app 取舍：固件（含 7 页 GUI Guider 界面）已达 5.8MB，双 OTA 下每个 6MB
+# 只剩 213KB，加一个 MCP 工具都紧张。去掉 ota_1 后 app 余量 6.2MB，
+# 代价是 OTA 升级不可用（esp_ota_get_next_update_partition 返回 NULL），
+# 只能 USB 直烧。以后要恢复 OTA，改回双分区并把 assets 压到 3.375MB 以内
+# （app 每个最多 6.25MB）。
+nvs,      data, nvs,     0x9000,    0x4000,
+otadata,  data, ota,     0xd000,    0x2000,
+phy_init, data, phy,     0xf000,    0x1000,
+ota_0,    app,  ota_0,   0x20000,   12M,
+assets,   data, spiffs,  0xc20000,  0x3E0000,

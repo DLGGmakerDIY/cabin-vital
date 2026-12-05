@@ -1,0 +1,1 @@
+python3 -m esptool --chip esp32p4 write-flash 0x0 xiaozhi_tab5_guiguider_merged.bin

@@ -1,0 +1,25 @@
+tmp/
+components/
+managed_components/
+build/
+dist/
+.vscode/
+.devcontainer/
+sdkconfig.old
+dependencies.lock
+.env
+releases/
+main/assets/lang_config.h
+main/mmap_generate_emoji.h
+.DS_Store
+.cache
+*.pyc
+*.bin
+# 例外：GUIGuider 分支的合并固件（可直接烧录的整包 bin），
+# 放在 firmware/ 下纳入版本管理，便于他人直接取用/回滚。
+!firmware/
+!firmware/*.bin
+# 编译/调试过程日志，属临时产物
+*.log
+mmap_generate_*.h
+.clangd

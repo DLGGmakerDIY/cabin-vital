@@ -1,0 +1,67 @@
+python3 -m esptool --chip esp32 --port /dev/cu.usbserial-022590A7 --baud 921600 \
+    write-flash -z 0x0 \
+    /Users/dlgg/prj/other/cabin-vital/firmware/node-env/core2/firmware/Core2Env_V1.4_m5stack-core2_merged.bin
+
+
+# Core2_env 合并固件（merge bin）
+
+`Core2Env_<版本>_m5stack-core2_merged.bin` 是整片固件
+（bootloader + 分区表 + 程序），从地址 **0x0** 一次烧写，不用逐段给偏移。
+
+- 板型参数已写进镜像头：ESP32 / **DIO / 40MHz / 16MB**（default_16MB 分区）。
+- 镜像内布局：bootloader@0x1000 · partition-table@0x8000 · app@0x10000，
+  0x0 起始一段保持空白（0xFF），这是 esptool merge_bin 的标准输出，照旧烧 0x0 即可。
+- 版本号在 `src/fw_version.h` 的 `FW_VERSION` 里，串口启动横幅和
+  A 键诊断（`report_status`）都会打印；改版本只动那一行。
+
+## 打包（编译成功后在工程根目录 `core2/` 执行）
+
+macOS / Linux：
+
+    ~/.platformio/penv/bin/pio run -e m5stack-core2
+    ~/.platformio/penv/bin/python -m esptool --chip esp32 merge_bin \
+        -o firmware/Core2Env_V1.4_m5stack-core2_merged.bin \
+        --flash_mode dio --flash_freq 40m --flash_size 16MB \
+        0x1000 .pio/build/m5stack-core2/bootloader.bin \
+        0x8000 .pio/build/m5stack-core2/partitions.bin \
+        0x10000 .pio/build/m5stack-core2/firmware.bin
+
+Windows（PowerShell，版本号与输出名同步改）：
+
+    & "$env:USERPROFILE\.platformio\penv\Scripts\pio.exe" run -e m5stack-core2
+    & "$env:USERPROFILE\.platformio\penv\Scripts\esptool.exe" --chip esp32 merge_bin `
+        -o firmware\Core2Env_V1.4_m5stack-core2_merged.bin `
+        --flash_mode dio --flash_freq 40m --flash_size 16MB `
+        0x1000 .pio\build\m5stack-core2\bootloader.bin `
+        0x8000 .pio\build\m5stack-core2\partitions.bin `
+        0x10000 .pio\build\m5stack-core2\firmware.bin
+
+## 烧写
+
+macOS / Linux：
+
+    python3 -m esptool --chip esp32 --port /dev/cu.usbserial-XXX --baud 921600 \
+        write_flash -z 0x0 firmware/Core2Env_V1.4_m5stack-core2_merged.bin
+
+Windows（PowerShell）：
+
+    & "$env:USERPROFILE\.platformio\penv\Scripts\esptool.exe" --chip esp32 --port COM6 \
+        --baud 921600 write-flash -z 0x0 .\firmware\Core2Env_V1.4_m5stack-core2_merged.bin
+
+## 验证
+
+烧完上电看串口 115200：
+
+    ========================================
+      Core2_env - GUI Guider (cabin-vital)  fw V1.4
+      build: <编译日期>
+    ========================================
+
+按 A 键诊断第一行也会出现 `[FW] Core2_env V1.4`。
+
+上电还会打一行触摸自检：
+
+    [TP] M5.Touch=1  FT6336@0x38 TD_STATUS=0x00 (芯片应答)
+
+`(无应答！按键区会失灵)` 说明触摸芯片没起来 —— A/B/C 全部无效，
+此时用串口命令 `C` 代替按 C 键（立即上报一次）。
